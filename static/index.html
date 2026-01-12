@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Rezx Deployer 🔥</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .zone {
+            border: 2px dashed #0f0;
+            padding: 50px;
+            width: 50%;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .zone:hover { background: #001a00; box-shadow: 0 0 20px #0f0; }
+        h1 { font-size: 3rem; margin-bottom: 10px; text-shadow: 2px 2px red; }
+        input { display: none; }
+        #status { margin-top: 20px; font-size: 1.2rem; color: yellow; }
+        .link-box { 
+            margin-top: 20px; border: 1px solid white; padding: 20px; 
+            display: none; background: #111; 
+        }
+        a { color: cyan; font-size: 1.5rem; text-decoration: none; word-break: break-all;}
+        .note { color: #555; font-size: 0.8rem; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 REZX CLOUD</h1>
+    <p>Drag folder project lu kesini buat di-online-kan!</p>
+
+    <div class="zone" onclick="document.getElementById('folderInput').click()">
+        <p>📂 KLIK / DRAG FOLDER DISINI</p>
+        <input type="file" id="folderInput" webkitdirectory multiple onchange="deployNow()">
+    </div>
+
+    <div id="status"></div>
+
+    <div class="link-box" id="resultBox">
+        <p>✅ PROJECT ONLINE!</p>
+        <p>Link Localhost:</p>
+        <a id="localLink" href="#" target="_blank">...</a>
+        <hr style="border-color:#333">
+        <p style="color:red">🔥 CARA BIKIN LINK PUBLIC (Biar bisa dibuka orang lain):</p>
+        <p>Buka terminal baru, ketik ini:</p>
+        <code style="background:#222; padding:5px; color:white">ssh -R 80:localhost:8080 nokey@localhost.run</code>
+    </div>
+
+    <script>
+        async function deployNow() {
+            const input = document.getElementById('folderInput');
+            const status = document.getElementById('status');
+            const resultBox = document.getElementById('resultBox');
+            const localLink = document.getElementById('localLink');
+
+            if(input.files.length === 0) return;
+
+            status.innerHTML = "⏳ MENGUPLOAD " + input.files.length + " FILE KE SERVER...";
+            
+            const formData = new FormData();
+            for (const file of input.files) {
+                // Trik biar struktur folder kebawa
+                formData.append("files", file); 
+            }
+
+            try {
+                const response = await fetch('/deploy', { method: 'POST', body: formData });
+                if(response.ok) {
+                    const url = await response.text();
+                    status.innerHTML = "";
+                    resultBox.style.display = "block";
+                    localLink.href = url;
+                    localLink.innerText = url;
+                } else {
+                    status.innerHTML = "❌ GAGAL DEPLOY!";
+                }
+            } catch (e) {
+                status.innerHTML = "❌ SERVER MATI!";
+            }
+        }
+    </script>
+</body>
+</html>
